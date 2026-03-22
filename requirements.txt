@@ -1,0 +1,4 @@
+Flask>=3.0.0
+kiwipiepy>=0.17.0
+deep-translator>=1.11.4
+gunicorn>=21.2.0

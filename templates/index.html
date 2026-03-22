@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>구글 특허 크로스 언어 검색기 (결과 직출력)</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.6);
+            --primary-color: #10b981; 
+            --primary-hover: #059669; 
+            --accent-color: #3b82f6; 
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', sans-serif;
+            background: linear-gradient(135deg, #022c22 0%, #0f172a 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 90%;
+            margin: 50px auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #34d399, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: var(--surface-color);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #e2e8f0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .country-radio {
+            display: none;
+        }
+
+        .country-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .country-radio:checked + .country-label {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+        }
+
+        .country-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 35px -5px rgba(16, 185, 129, 0.6);
+        }
+        
+        .btn-primary:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .results {
+            margin-top: 40px;
+            padding-top: 10px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .link-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: transform 0.2s, background 0.2s;
+        }
+        
+        .link-card:hover {
+            background: rgba(0, 0, 0, 0.4);
+            transform: translateX(5px);
+            border-left-color: #3b82f6 !important;
+        }
+
+        .keyword-preview {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>특허 번역 레퍼런스 스캐너</h1>
+        <p>한국어 텍스트는 <strong style="color: #60a5fa;">Kiwi 형태소 전문 분석기</strong>를 거쳐 완벽한 명사만 추출하여 검색합니다!</p>
+    </div>
+
+    <div class="card">
+        <div class="form-group">
+            <label for="source-text">1. 검색할 원문 텍스트 (한국어도 이제 조사 제거 완벽 지원!)</label>
+            <textarea id="source-text" placeholder="예: 반도체 디바이스를 제조하는 방법으로서..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>2. 찾고자 하는 타겟 국가(언어)</label>
+            <div class="country-grid">
+                <input type="radio" name="country" id="kr" value="KR" class="country-radio" checked>
+                <label for="kr" class="country-label">🇰🇷 한국 (KR)</label>
+
+                <input type="radio" name="country" id="jp" value="JP" class="country-radio">
+                <label for="jp" class="country-label">🇯🇵 일본 (JP)</label>
+
+                <input type="radio" name="country" id="cn" value="CN" class="country-radio">
+                <label for="cn" class="country-label">🇨🇳 중국 (CN)</label>
+
+                <input type="radio" name="country" id="ep" value="EP" class="country-radio">
+                <label for="ep" class="country-label">🇪🇺 유럽 (EP)</label>
+
+                <input type="radio" name="country" id="us" value="US" class="country-radio">
+                <label for="us" class="country-label">🇺🇸 미국 (US)</label>
+
+                <input type="radio" name="country" id="wo" value="WO" class="country-radio">
+                <label for="wo" class="country-label">🌐 PCT (WO)</label>
+            </div>
+        </div>
+
+        <button class="btn-primary" id="fetch-btn" onclick="fetchPatents()">🚀 형태소 분석 기반 실제 특허 뽑기 (API 연동)</button>
+
+        <div class="results" id="results">
+            <!-- 자바스크립트에 의해 채워집니다 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    async function fetchPatents() {
+        const text = document.getElementById('source-text').value.trim();
+        if (!text) {
+            alert("검색할 텍스트(타이틀, 청구항 등)를 입력해주세요!");
+            return;
+        }
+
+        const countryEls = document.getElementsByName('country');
+        let selCountry = 'KR';
+        for(let el of countryEls) { if(el.checked) selCountry = el.value; }
+
+        const btn = document.getElementById('fetch-btn');
+        btn.innerHTML = "⏳ 강력한 형태소 분석 중... 백엔드 처리 대기";
+        btn.disabled = true;
+
+        const reqData = {
+            text: text,
+            country: selCountry
+        };
+
+        try {
+            // 원문을 그대로 백엔드로 보내기 (서버에서 NLP 분석 실행)
+            const response = await fetch('/api/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(reqData)
+            });
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                renderResults(data.results, data.extracted_keywords, data.original_keywords, selCountry);
+            } else {
+                alert("검색 실패: " + data.message);
+            }
+        } catch (e) {
+            console.error(e);
+            alert("서버 연결 실패! 커맨드창에서 python app.py가 켜져 있는지 확인하세요.");
+        } finally {
+            btn.innerHTML = "🚀 형태소 분석 기반 실제 특허 뽑기 (API 연동)";
+            btn.disabled = false;
+        }
+    }
+
+    function renderResults(patents, translated_keywords, original_keywords, country) {
+        let keywordHTML = `▶ <strong style="color:#10b981;">형태소 분석(원본):</strong> <span style="color:white; font-size:1.1rem;">${original_keywords}</span>`;
+        if (translated_keywords && translated_keywords !== original_keywords) {
+            keywordHTML += `<br>▶ <strong style="color:#f59e0b;">자동 번역된 쿼리:</strong> <span style="color:white; font-size:1.1rem; border-bottom:1px solid #f59e0b;">${translated_keywords}</span>`;
+        }
+
+        let html = `
+            <div class="keyword-preview">
+                ${keywordHTML}<br>
+                ▶ <strong style="margin-top:5px; display:inline-block;">타겟 국가 필터:</strong> <span style="color:white;">${country}</span>
+            </div>
+            <h3 style="margin-top:0px; margin-bottom:20px; color:#34d399; display: flex; align-items: center; gap: 10px;">
+                <span>✨ 추출/번역된 키워드 기반 진짜 유사 특허 (상위 5건)</span>
+            </h3>
+        `;
+
+        if (patents.length === 0) {
+            html += `<div class="link-card" style="text-align:center; padding: 40px;">일치하는 추천 특허 결과가 없습니다.</div>`;
+        } else {
+            patents.forEach(p => {
+                html += `
+                <div class="link-card" style="border-left: 4px solid #10b981;">
+                    <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">🇰🇷 등록/출원번호: <strong>${p.id}</strong></div>
+                    <h3 style="margin-top:0; margin-bottom:12px; font-size: 1.25rem;">
+                        <a href="${p.url}" target="_blank" style="color: #60a5fa; text-decoration: none;">${p.title}</a>
+                    </h3>
+                    <p style="font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary); margin:0;">
+                        ${p.snippet}...
+                    </p>
+                </div>
+                `;
+            });
+        }
+
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = html;
+        resultsDiv.style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+</script>
+
+</body>
+</html>
